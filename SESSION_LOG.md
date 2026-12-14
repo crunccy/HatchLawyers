@@ -5,6 +5,8 @@ it is the to-do list for the next session. Move finished items into the dated en
 
 ## In progress
 Claim big work here before starting (who · what · since), push the claim, remove it when done. See CLAUDE.md → "One team".
+- **crnuch (local), since 2026-12-14: FINAL PRE-PUBLISH REVIEW** - whole-game bug hunt + polish (scripts, UI, map,
+  main flows playtested). Small fixes across many scripts; no save-schema change planned. Tell this session before editing scripts.
 - **crnuch's call 2026-10-27 ("mr robe can take them"): mr.robe's sessions take over crnuch's remaining claims** - the
   UI v3 remaining screens (the UI overhaul claim below), the visual audit's M2-M5, and the MAP MODEL OVERHAUL's next stage
   (characters / eggs / bosses). crnuch's sessions keep the island install (edition-2 re-import) until it's in.
