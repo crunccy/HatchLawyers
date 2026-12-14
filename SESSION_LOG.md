@@ -5,8 +5,6 @@ it is the to-do list for the next session. Move finished items into the dated en
 
 ## In progress
 Claim big work here before starting (who · what · since), push the claim, remove it when done. See CLAUDE.md → "One team".
-- **crnuch (local), since 2026-12-14: FINAL PRE-PUBLISH REVIEW** - whole-game bug hunt + polish (scripts, UI, map,
-  main flows playtested). Small fixes across many scripts; no save-schema change planned. Tell this session before editing scripts.
 - **crnuch's call 2026-10-27 ("mr robe can take them"): mr.robe's sessions take over crnuch's remaining claims** - the
   UI v3 remaining screens (the UI overhaul claim below), the visual audit's M2-M5, and the MAP MODEL OVERHAUL's next stage
   (characters / eggs / bosses). crnuch's sessions keep the island install (edition-2 re-import) until it's in.
@@ -308,6 +306,36 @@ Claim big work here before starting (who · what · since), push the claim, remo
 - [ ] Blender remake queue (docs/BLENDER_BRIEF.md): egg machine, palm, props, desk tiers, courtroom pieces.
 - [ ] Enable Studio API access (Game Settings → Security) when ready to test saving.
 - [ ] Resolve design-doc inconsistencies (listed in docs/ECONOMY.md → "Known inconsistencies").
+
+## 2026-12-14 — crnuch, local session: final pre-publish review + the INTRO CUTSCENE (live in Studio)
+- **Review (no bugs that needed code):** all live scripts matched the snapshot (no drift since 11-03). Read through
+  PlayerData (session lock, UpdateAsync, BindToClose, v21), ShopService (receipt dedupe, saveNow before PurchaseGranted,
+  promo -> NotProcessedYet), every remote handler (LawyerService, Manager, Skills, Desk, Prestige, Rewards, Travel: typed
+  + throttled), DevCoinPickup (Studio only), AdminCommands (owner ids or Studio). No TODO / debug prints left.
+- **Bug fixed: the spawn camera.** After PlotService moves you from HubSpawn into your firm the camera kept its old yaw and
+  sat OUTSIDE the Dingy Shack looking at the front wall, the character hidden (the shack's meshes don't collide and its
+  colliders are see-through, so Poppercam can't pull in). `StarterPlayerScripts.Intro` now settles the camera behind the
+  character, facing where it faces, on every spawn at the firm.
+- **NEW: intro cutscene** (`StarterPlayerScripts.Intro`, src/Intro.client.lua; `Config.Intro`), brand-new players only
+  (`FirstCaseDone` false), ~17 s, letterboxed, captioned (Gotham Black, gold / lime highlights), orange SKIP >> button:
+  1 hub flyover "A sunny island town where EVERYONE needs a lawyer..." · 2 a golden Briefcase egg on the plaza cracks and
+  hatches a Legendary with the REAL Legendary hatch kit (`Shared.HatchFx`: 3 cracks, god rays + implosion + dimmed grade,
+  shockwave rings, light pillar, the Blender shell-shatter, camera shake; crnuch: "better than just plain confetti") ·
+  3 push-in on YOUR shack "This little shack? That's YOUR law firm!" · 4 title card "HATCH A LAWYER & GET RICH!" ·
+  fade into gameplay. It borrows the camera, every PlayerGui screen (re-hides any a script turns on meanwhile), prompts,
+  the player list and chat, and anchors the root locally (this place has no PlayerModule to disable controls); one
+  `restore()` gives all of it back on finish, SKIP, death or error. Playtested: full run, SKIP mid-hatch (camera Custom /
+  FOV 70 / 13 studs, root unanchored, prompts + all 14 screens back, no leftover parts or camera effects), no errors.
+- **HEADS-UP, core loop (`Server.CaseService`, mr.robe's):** the tutorial's first client (Neighbor Dave) now also waits for
+  the intro: spawnArrival sets the player attribute `IntroPlaying` and holds Dave until the client fires the NEW
+  `Remotes.IntroDone` (made by CaseService.run) or `Config.Intro.MaxWait` (40 s) passes; then the usual
+  `Tutorial.FirstClientDelay`. `Config.Intro.Enabled = false` turns the whole thing off. No save change.
+- **Snapshot:** the export can't run this session (the Studio MCP refuses HTTP to localhost: "not in the Assistant HTTP
+  allowlist"), so studio/ was written from src/ and checked against Studio by checksum (Adler-32 of each Source; all equal).
+- **Still needs crnuch:** crnuch's own account (2234491534) and maddrummerman25 are in `ServerScriptService.PromoPolicy`,
+  so their progress NEVER saves in live servers - take them out if that's not wanted; a phone-size look at the intro;
+  3-player boss crowd test; a real purchase on a non-promo account; the Maturity questionnaire, icon + thumbnails;
+  GitHub default branch is still `claude/sharp-dirac-02vssj`.
 
 ## 2026-11-03 — crnuch, local session: pre-publish run-through playtest + tutorial boss grace
 Full new-player run in a Studio playtest on crnuch's promo profile (nothing saved).

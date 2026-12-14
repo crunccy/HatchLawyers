@@ -30,6 +30,8 @@ repo** — local Claude memory is per machine, so anything the other side should
   files mid-sync, so the receiver fails some writes ("user-mapped section open"; 21 of 130 on 2026-10-20) and the
   snapshot silently keeps old copies - receive into a folder outside OneDrive, then copy into `studio/`, and check
   `src/` == `studio/` for what you pushed.
+  **If the Studio MCP refuses HTTP to localhost** ("not in the Assistant HTTP allowlist", 2026-12-14): copy `src/` into
+  `studio/` and compare each Source with an Adler-32 checksum from `execute_luau` (same sum in Python) instead.
 - **`src/` = working copies**: scripts with changes not in Studio yet (cloud sessions write here), plus older mirrors.
   A `src/` file identical to its `studio/` twin is in sync.
 - **Pushing `src/` → Studio:** re-export the snapshot first; if the Studio script changed since your `src/` work
@@ -270,6 +272,8 @@ grass, orange paths with white dashed edges, wood crates, blocky palms. Look at 
   details pop-up (MAX / SKILLS / UNEQUIP / SWAP); MY LAWYERS = lawyer cards, pick one for EQUIP IN OFFICE N / SELL /
   LOCK; `SkinInventory` is disabled), `Fonts`, `StyleV3`, `ClientWalk`, `AssignClients` (only the [E] prompts now), `Guide`.
   There is no office card at the bottom of the HUD any more. mr.robe's logic, our styling: `Hud`, `Courtroom`, `DeskProgress`.
+  `Intro` (2026-12-14): the new-player intro cutscene (`Config.Intro`; SKIP button; CaseService holds the first client
+  via player attribute `IntroPlaying` until `Remotes.IntroDone`) + the spawn-camera fix for every spawn at the firm.
 - `ServerStorage.Templates` — `FirmKitParts` (the firm as Plastic Parts, preferred), `FirmKit` (old textured
   meshes, fallback), `Clients` (9 block-style clients),
   `NPC` (blocky fallback for Epic/Legendary clients), `LuxuryFirm` (archived). `Firm` (old closet office) is unused.

@@ -68,6 +68,7 @@ type Session = {
 	nextId: number,
 	nextArrival: number,
 	tutorialReadyAt: number?, -- when Neighbor Dave may set off (Config.Tutorial.FirstClientDelay after the character is in)
+	introUntil: number?, -- the intro cutscene's deadline (Config.Intro.MaxWait): Dave waits for it until then
 }
 
 local TICK = 0.2
@@ -607,6 +608,19 @@ local function spawnArrival(session: Session): boolean
 			if not session.player.Character then
 				return false
 			end
+			-- (2026-12-14) a brand-new player first watches the intro cutscene (StarterPlayerScripts.Intro): the player
+			-- attribute IntroPlaying asks the client for it, Remotes.IntroDone (or Config.Intro.MaxWait) ends the wait
+			local intro = Config.Intro
+			if intro and intro.Enabled then
+				if not session.introUntil then
+					session.introUntil = now() + intro.MaxWait
+					session.player:SetAttribute("IntroPlaying", true)
+				end
+				if session.player:GetAttribute("IntroPlaying") and now() < (session.introUntil :: number) then
+					return false
+				end
+				session.player:SetAttribute("IntroPlaying", nil)
+			end
 			session.tutorialReadyAt = now() + Config.Tutorial.FirstClientDelay
 		end
 		if now() < (session.tutorialReadyAt :: number) then
@@ -822,6 +836,17 @@ function CaseService.run()
 	AssignClient.OnServerInvoke = function(): (boolean, string?)
 		return false, "Clients walk straight to a free lawyer now"
 	end
+	-- the intro cutscene ended (or was skipped) on this player's screen: Neighbor Dave may set off
+	local introDone = ReplicatedStorage.Remotes:FindFirstChild("IntroDone") :: RemoteEvent?
+	if not introDone then
+		local remote = Instance.new("RemoteEvent")
+		remote.Name = "IntroDone"
+		remote.Parent = ReplicatedStorage.Remotes
+		introDone = remote
+	end
+	(introDone :: RemoteEvent).OnServerEvent:Connect(function(player: Player)
+		player:SetAttribute("IntroPlaying", nil)
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(TICK)

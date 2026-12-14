@@ -765,6 +765,14 @@ Config.Caps = {
 	XpMultiplier = 2.0, -- reserved for post-MVP skill drops
 }
 
+-- The intro cutscene (StarterPlayerScripts.Intro, 2026-12-14): a brand-new player (first case not done) watches ~16 s
+-- of story (the island, an egg hatching, their shack, the title) once they land at their firm; SKIP ends it. Neighbor
+-- Dave waits for it (CaseService), but never longer than MaxWait seconds after the character is in.
+Config.Intro = {
+	Enabled = true,
+	MaxWait = 40,
+}
+
 Config.Tutorial = {
 	FirstCaseGuaranteedWin = true,
 	-- The first client's case always goes to court with a fixed question about Dave's ticket (Server.CourtService);
